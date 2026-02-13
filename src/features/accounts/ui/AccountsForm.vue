@@ -5,6 +5,11 @@ import Select from 'primevue/select'
 import Password from 'primevue/password'
 
 import { useAccountsForm } from '../lib/useAccountsForm'
+import {
+  ACCOUNT_TYPE_LOCAL,
+  ACCOUNT_TYPE_LDAP,
+  type AccountType,
+} from '../model/accountsStore'
 import FormHint from '../../../shared/ui/FormHint.vue'
 
 const {
@@ -19,9 +24,9 @@ const {
   maxPasswordLength,
 } = useAccountsForm()
 
-const typeOptions = [
-  { label: 'Локальная', value: 'local' },
-  { label: 'LDAP', value: 'ldap' },
+const typeOptions: { label: string; value: AccountType }[] = [
+  { label: 'Локальная', value: ACCOUNT_TYPE_LOCAL },
+  { label: 'LDAP', value: ACCOUNT_TYPE_LDAP },
 ]
 </script>
 
@@ -75,7 +80,10 @@ const typeOptions = [
           />
         </span>
 
-        <span class="accounts-form-field" :class="{ 'column-3-5': row.type !== 'local' }">
+        <span
+          class="accounts-form-field"
+          :class="{ 'column-3-5': row.type !== ACCOUNT_TYPE_LOCAL }"
+        >
           <InputText
             v-model="row.login"
             :maxlength="maxLoginLength"
@@ -85,7 +93,7 @@ const typeOptions = [
           />
         </span>
 
-        <span class="accounts-form-field" v-if="row.type === 'local'">
+        <span class="accounts-form-field" v-if="row.type === ACCOUNT_TYPE_LOCAL">
           <Password
             v-model="row.password"
             :maxlength="maxPasswordLength"

@@ -1,7 +1,11 @@
 import { defineStore } from 'pinia'
-import { computed, ref, watch } from 'vue'
+import { computed } from 'vue'
+import { useLocalStorageRef } from '../../../shared/lib/useLocalStorageRef'
 
 export type AccountType = 'local' | 'ldap'
+
+export const ACCOUNT_TYPE_LOCAL: AccountType = 'local'
+export const ACCOUNT_TYPE_LDAP: AccountType = 'ldap'
 
 export interface LabelItem {
   text: string
@@ -15,22 +19,11 @@ export interface Account {
   password: string | null
 }
 
-const STORAGE_KEY = 'accounts'
+export const ACCOUNTS_STORAGE_KEY = 'accounts'
+export const ACCOUNTS_STORE_ID = 'accounts'
 
-function loadFromStorage(): Account[] {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY)
-    if (!raw) return []
-    const parsed = JSON.parse(raw) as Account[]
-    if (!Array.isArray(parsed)) return []
-    return parsed
-  } catch {
-    return []
-  }
-}
-
-export const useAccountsStore = defineStore('accounts', () => {
-  const items = ref<Account[]>(loadFromStorage())
+export const useAccountsStore = defineStore(ACCOUNTS_STORE_ID, () => {
+  const items = useLocalStorageRef<Account[]>(ACCOUNTS_STORAGE_KEY, [])
 
   const hasItems = computed(() => items.value.length > 0)
 
@@ -47,17 +40,6 @@ export const useAccountsStore = defineStore('accounts', () => {
     items.value = items.value.filter((x) => x.id !== id)
   }
 
-  watch(
-    items,
-    (value) => {
-      try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(value))
-      } catch {
-      }
-    },
-    { deep: true }
-  )
-
   return {
     items,
     hasItems,
@@ -65,4 +47,3 @@ export const useAccountsStore = defineStore('accounts', () => {
     remove,
   }
 })
-
